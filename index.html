@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta name="robots" content="noindex">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shahbandar</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Add Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="icon" href="static/favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="static/favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="static/css/styles.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">Shahbandar</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="./">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="about.html">About</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-4">
+        
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="section-headline">Iraqi Dinar Exchange Rate</h1>
+        <p class="section-subheadline">Current and historical exchange rate data</p>
+        <hr>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-5 mb-4">
+        <div class="card rate-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Current Unofficial Rate</h5>
+                <small class="timestamp" id="timestamp">Updated: Loading...</small>
+            </div>
+            <div class="card-body">
+                <div class="text-center my-3">
+                    <div class="rate-value" id="rateDisplay">
+                        <span class="loading"></span>
+                    </div>
+                    <div class="currency-unit">IQD per 1 USD</div>
+                    <div id="rateChange" class="mt-2"></div>
+                </div>
+                <div class="text-end">
+                    <button class="btn btn-primary" id="refreshBtn">
+                        <i class="fas fa-sync-alt me-1"></i> Update
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+        
+<!-- Historical Rate Chart Section -->
+<div class="row mt-4 mb-2">
+    <div class="col-12">
+        <h2 class="section-title">Historical Exchange Rates</h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card chart-card">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span>Exchange Rate History</span>
+                    <div class="btn-group" role="group">
+                        <button class="btn btn-outline-secondary timeframe-btn active" data-days="7">1W</button>
+                        <button class="btn btn-outline-secondary timeframe-btn" data-days="30">1M</button>
+                        <button class="btn btn-outline-secondary timeframe-btn" data-days="90">3M</button>
+                        <button class="btn btn-outline-secondary timeframe-btn" data-days="180">6M</button>
+                        <button class="btn btn-outline-secondary timeframe-btn" data-days="365">1Y</button>
+                    </div>
+                </div>
+            </div>
+            <div class="chart-container" id="chartLoading">
+                <div class="d-flex justify-content-center align-items-center h-100">
+                    <div class="loading"></div>
+                </div>
+            </div>
+            <div class="chart-container" id="chartContainer" style="display: none;">
+                <canvas id="rateChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+        
+<!-- CBI Data Chart Section -->
+<div class="row mt-4 mb-2">
+    <div class="col-12">
+        <h2 class="section-title">CBI Currency Auction Data</h2>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card rate-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Latest Auction</h5>
+                <small class="timestamp" id="cbiTimestamp">Updated: Loading...</small>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <div class="rate-value" id="cbiSalesDisplay">
+                        <span class="loading"></span>
+                    </div>
+                    <div class="currency-unit">USD million sold</div>
+                </div>
+                <div class="row mt-3 mb-3">
+                    <div class="col-6">
+                        <div class="data-label">Transfers</div>
+                        <div class="data-value" id="cbiTransfers">-</div>
+                    </div>
+                    <div class="col-6">
+                        <div class="data-label">Cash</div>
+                        <div class="data-value" id="cbiCash">-</div>
+                    </div>
+                </div>
+                <div class="text-end">
+                    <button class="btn btn-primary d-none" id="refreshCbiBtn">
+                        <i class="fas fa-sync-alt me-1"></i> Update
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="card chart-card">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span>Daily Auction Volume</span>
+                    <div class="d-flex">
+                        <div class="btn-group me-2 d-none" role="group">
+                            <input type="radio" class="btn-check" name="cbiTimeframe" id="cbiTimeframeWeekly" autocomplete="off" checked>
+                            <label class="btn btn-outline-secondary" for="cbiTimeframeWeekly">Weekly</label>
+
+                            <input type="radio" class="btn-check" name="cbiTimeframe" id="cbiTimeframeMonthly" autocomplete="off">
+                            <label class="btn btn-outline-secondary" for="cbiTimeframeMonthly">Monthly</label>
+
+                            <input type="radio" class="btn-check" name="cbiTimeframe" id="cbiTimeframeYearly" autocomplete="off">
+                            <label class="btn btn-outline-secondary" for="cbiTimeframeYearly">Yearly</label>
+                        </div>
+                        <div class="btn-group" role="group">
+                            <input type="radio" class="btn-check" name="cbiChartType" id="cbiChartTotal" autocomplete="off" checked>
+                            <label class="btn btn-outline-secondary" for="cbiChartTotal">Total Sales</label>
+
+                            <input type="radio" class="btn-check" name="cbiChartType" id="cbiChartSplit" autocomplete="off">
+                            <label class="btn btn-outline-secondary" for="cbiChartSplit">Split View</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="chart-container" id="cbiChartLoading">
+                <div class="d-flex justify-content-center align-items-center h-100">
+                    <div class="loading"></div>
+                </div>
+            </div>
+            <div class="chart-container" id="cbiChartContainer" style="display: none;">
+                <canvas id="cbiChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+        
+<!-- Stock Data Section -->
+<div class="row mt-4 mb-2">
+    <div class="col-12">
+        <h2 class="section-title">Iraq Stock Exchange (ISX)</h2>
+    </div>
+</div>
+
+<!-- ISX 60 Index -->
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="card shadow-sm" id="isxIndexCard">
+            <div class="card-body">
+                <h5 class="card-title">ISX 60 Index</h5>
+<small class="text-muted" id="isxAsOf"></small>
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h3 id="isxIndexValue">Loading...</h3>
+                        <div id="isxIndexChange">
+                            <span class="badge bg-secondary">Loading...</span>
+                        </div>
+                    </div>
+                    <div>
+                        <i class="fas fa-chart-line fa-2x text-primary"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<p class="text-muted small" id="stocksAsOf"></p>
+<div class="row mb-3">
+    <div class="col-md-6 mb-2">
+        <div class="input-group">
+            <span class="input-group-text"><i class="fas fa-search"></i></span>
+            <input type="text" class="form-control" id="stockSearch" placeholder="Search by ticker or company name">
+        </div>
+    </div>
+    <div class="col-md-6 mb-2">
+        <div class="input-group">
+            <label class="input-group-text" for="stockSortSelect">Sort by</label>
+            <select class="form-select" id="stockSortSelect">
+                <option value="ticker">Ticker (A-Z)</option>
+                <option value="price">Price (High-Low)</option>
+                <option value="priceAsc">Price (Low-High)</option>
+                <option value="change">% Change (High-Low)</option>
+                <option value="changeAsc">% Change (Low-High)</option>
+                <option value="marketCap">Market Cap (High-Low)</option>
+            </select>
+        </div>
+    </div>
+</div>
+
+<!-- Individual Stocks -->
+<div class="row" id="stocksContainer">
+    <div class="col-12 text-center py-4">
+        <div class="loading"></div>
+    </div>
+</div>
+<div class="row mt-2 mb-4">
+    <div class="col-12">
+        <p id="stocksCount" class="text-center mb-2"></p>
+        <button class="btn btn-primary" id="showMoreStocksBtn" style="display:none;">Show All Stocks</button>
+        <button class="btn btn-primary d-none" id="refreshStocksBtn">
+            <i class="fas fa-sync-alt me-1"></i> Update Stocks
+        </button>
+    </div>
+</div>
+
+
+        <div class="card mb-4">
+          <div class="card-header">
+            <h5 class="mb-0">Gold Price (21-Karat)</h5>
+          </div>
+          <div class="card-body">
+            <div class="gold-price-container">
+              <div class="gold-price-entry">
+                <h6 class="mb-0">Per Gram (غرام)</h6>
+                <h3 id="goldPricePerGram" class="mb-0">--</h3>
+              </div>
+              <div class="gold-price-entry">
+                <h6 class="mb-0">Per Mithqal (مثقال)</h6>
+                <h3 id="goldPricePerMithqal" class="mb-0">--</h3>
+              </div>
+              <div class="last-updated">
+                <span class="text-muted">Last updated: </span>
+                <span id="goldPriceTimestamp">--</span>
+              </div>
+            </div>
+          </div>
+        </div>
+    </div>
+
+    
+    <!-- Footer -->
+    <footer class="text-white py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4 mb-3 mb-md-0">
+                    <h6 class="mb-3 fw-bold">Shahbandar</h6>
+                    <p class="small mb-0">Financial data for Iraq's markets</p>
+                </div>
+                <div class="col-md-4 mb-3 mb-md-0">
+                    <h6 class="mb-3 fw-bold">Navigate</h6>
+                    <ul class="list-unstyled mb-0">
+                        <li><a href="./" class="text-white text-decoration-none small">Home</a></li>
+                        <li><a href="about.html" class="text-white text-decoration-none small">About</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h6 class="mb-3 fw-bold">Data Sources</h6>
+                    <p class="small mb-0">Data sourced from public information channels</p>
+                </div>
+            </div>
+            <hr class="my-4" style="background-color: rgba(255,255,255,0.2); opacity: 0.15;">
+            <div class="row">
+                <div class="col-12">
+                    <p class="mb-0 small text-end">Shahbandar &copy; 2025</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+
+
+
+    <!-- Load the JavaScript files -->
+    <script src="static/js/app.js"></script>
+    <script src="static/js/gold-price.js"></script>
+
+</body>
+</html>
